@@ -1,96 +1,87 @@
+# SQL Data Warehouse & Analytics Project
 
-# Data Warehouse and Analytics Project
-
-Welcome to the **Data Warehouse and Analytics Project** repository! 🚀  
-This project demonstrates a comprehensive data warehousing and analytics solution, from building a data warehouse to generating actionable insights. Designed as a portfolio project, it highlights industry best practices in data engineering and analytics.
+An end-to-end data engineering and analytics project built with **SQL Server**, implementing the **Medallion Architecture** (Bronze, Silver, Gold) to consolidate raw CRM and ERP data into a star schema for exploratory data analysis and business reporting.
 
 ---
+
 ## 🏗️ Data Architecture
 
-The data architecture for this project follows Medallion Architecture **Bronze**, **Silver**, and **Gold** layers:
+The pipeline follows a three-layer Medallion design:
 
-1. **Bronze Layer**: Stores raw data as-is from the source systems. Data is ingested from CSV Files into SQL Server Database.
-2. **Silver Layer**: This layer includes data cleansing, standardization, and normalization processes to prepare data for analysis.
-3. **Gold Layer**: Houses business-ready data modeled into a star schema required for reporting and analytics.
-
----
-## 📖 Project Overview
-
-This project involves:
-
-1. **Data Architecture**: Designing a Modern Data Warehouse Using Medallion Architecture **Bronze**, **Silver**, and **Gold** layers.
-2. **ETL Pipelines**: Extracting, transforming, and loading data from source systems into the warehouse.
-3. **Data Modeling**: Developing fact and dimension tables optimized for analytical queries.
-4. **Analytics & Reporting**: Creating SQL-based reports and dashboards for actionable insights.
-
-🎯 This repository is an excellent resource for professionals and students looking to showcase expertise in:
-- SQL Development
-- Data Architect
-- Data Engineering  
-- ETL Pipeline Developer  
-- Data Modeling  
-- Data Analytics  
+1. **Bronze Layer (Raw Ingestion):** Stores raw CSV data from the source systems (`source_crm` and `source_erp`) as-is, using full `TRUNCATE` and `BULK INSERT` loads via stored procedures.
+2. **Silver Layer (Cleansed & Standardized):** Applies data quality fixes—deduplicating records, trimming whitespace, normalizing codes (e.g., gender, marital status), fixing invalid/overlapping dates, and aligning CRM/ERP join keys.
+3. **Gold Layer (Business-Ready Star Schema):** Exposes virtual views (`dim_customers`, `dim_products`, `fact_sales`) modeled for analytics, along with consolidated reporting views (`report_customers`, `report_products`).
 
 ---
 
-## 🛠️ Important Links & Tools:
+## 📂 Project Structure
 
-Everything is for Free!
-- **[Datasets](datasets/):** Access to the project dataset (csv files).
-- **[SQL Server Express](https://www.microsoft.com/en-us/sql-server/sql-server-downloads):** Lightweight server for hosting your SQL database.
-- **[SQL Server Management Studio (SSMS)](https://learn.microsoft.com/en-us/sql/ssms/download-sql-server-management-studio-ssms?view=sql-server-ver16):** GUI for managing and interacting with databases.
-- **[Git Repository](https://github.com/):** Set up a GitHub account and repository to manage, version, and collaborate on your code efficiently.
-- **[DrawIO](https://www.drawio.com/):** Design data architecture, models, flows, and diagrams.
-- **[Notion](https://www.notion.com/):** All-in-one tool for project management and organization.
-
-
----
-
-## 🚀 Project Requirements
-
-### Building the Data Warehouse (Data Engineering)
-
-#### Objective
-Develop a modern data warehouse using SQL Server to consolidate sales data, enabling analytical reporting and informed decision-making.
-
-#### Specifications
-- **Data Sources**: Import data from two source systems (ERP and CRM) provided as CSV files.
-- **Data Quality**: Cleanse and resolve data quality issues prior to analysis.
-- **Integration**: Combine both sources into a single, user-friendly data model designed for analytical queries.
-- **Scope**: Focus on the latest dataset only; historization of data is not required.
-- **Documentation**: Provide clear documentation of the data model to support both business stakeholders and analytics teams.
-
----
-
-### BI: Analytics & Reporting (Data Analysis)
-
-#### Objective
-Develop SQL-based analytics to deliver detailed insights into:
-- **Customer Behavior**
-- **Product Performance**
-- **Sales Trends**
-
-These insights empower stakeholders with key business metrics, enabling strategic decision-making.  
-
-## 📂 Repository Structure
+```text
+project/
+│
+├── datasets/                   # Raw source data (CSV files)
+│   ├── source_crm/             # CRM system extracts
+│   └── source_erp/             # ERP system extracts
+│
+├── scripts/
+│   ├── init_database.sql                # Creates database and bronze/silver/gold schemas
+│   ├── bronze/                 # DDL & load stored procedures for raw layer
+│   ├── silver/                 # DDL & transformation procedures for cleaned layer
+│   ├── gold/                   # Star schema views (dimensions & facts)
+│   └── data_analytics/         # EDA, time-series, segmentation & reporting queries
+│
+└── tests/
+    ├── silver/                 # Data quality & cleansing validation checks
+    └── gold/                   # Star schema integrity & key lookup checks
 ```
-data-warehouse-project/
-│
-├── datasets/                           # Raw datasets used for the project (ERP and CRM data)
-│
-├── docs/                               # Project documentation and architecture details
-│   ├── project_requirements.md         # Consistent of project requirements
-│   ├── naming-conventions.md           # Consistent naming guidelines for tables, columns, and files
-│
-├── scripts/                            # SQL scripts for ETL and transformations
-│   ├── bronze/                         # Scripts for extracting and loading raw data
-│   ├── silver/                         # Scripts for cleaning and transforming data
-│   ├── gold/                           # Scripts for creating analytical models
-│
-├── tests/                              # Test scripts and quality files
-│
-├── README.md                           # Project overview and instructions
-└── LICENSE                             # License information for the repository 
-```
+
 ---
 
+## 🛠️ Tech Stack
+
+* **Database:** Microsoft SQL Server Express
+* **IDE:** SQL Server Management Studio (SSMS)
+* **Source Data:** CRM & ERP CSV datasets
+* **Version Control:** Git & GitHub
+
+---
+
+## 🚀 How to Run This Project
+
+1. **Initialize the Database & Schemas**
+   Run `scripts/init.sql` in SSMS to create the data warehouse database along with the `bronze`, `silver`, and `gold` schemas.
+
+2. **Load the Bronze Layer**
+   * Update the file paths in the `BULK INSERT` statements inside `scripts/bronze/` to match the local path of your `datasets/` folder.
+   * Execute the DDL script, then run the `bronze.load_bronze` stored procedure.
+
+3. **Build & Populate the Silver Layer**
+   * Execute the DDL and transformation scripts in `scripts/silver/`.
+   * Run the `silver.load_silver` stored procedure.
+   * *(Optional)* Run the scripts in `tests/silver/` to verify data quality.
+
+4. **Create the Gold Layer**
+   * Execute the view creation scripts in `scripts/gold/` to build `dim_customers`, `dim_products`, and `fact_sales`.
+   * *(Optional)* Run the scripts in `tests/gold/` to validate joins and surrogate keys.
+
+5. **Run Analytics & Reporting**
+   Explore the scripts in `scripts/data_analytics/` for EDA, trend analysis, customer/product segmentation, and reporting views.
+
+---
+
+## 📊 Analytics & Reporting Highlights
+
+The `scripts/data_analytics/` folder covers:
+
+* **Exploratory Data Analysis (EDA):** Database/metadata profiling, cardinality checks, date boundary analysis, core KPI summaries, and top/bottom magnitude rankings.
+* **Advanced Analytics:**
+  * **Change Over Time:** Monthly and yearly revenue/volume trends.
+  * **Cumulative Analysis:** Running totals and moving averages using window functions.
+  * **Performance Analysis:** Period-over-period comparisons (`LAG()`) and benchmarking against averages.
+  * **Part-to-Whole Analysis:** Category revenue contribution percentages.
+  * **Data Segmentation:** Cost tiers for products and customer cohorts (`VIP`, `Regular`, `New`).
+* **Consolidated Reporting Views:**
+  * `gold.report_customers` — Age groups, recency, average order value (AOV), and average monthly spend.
+  * `gold.report_products` — Performance tiers, recency, average order revenue, and monthly revenue.
+
+---
